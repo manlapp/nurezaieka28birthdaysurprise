@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, Dear Nurezaieka! ❤️</title>
+    <!-- Load Tailwind CSS for beautiful styling --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font --><style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f3f8; /* Soft rosy background */
+            background-image: linear-gradient(135deg, #f7f3f8 0%, #ffedf2 100%);
+            overflow-x: hidden; /* Prevent horizontal scroll due to galaxy effect */
+        }
+        .card-reveal {
+            transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+            transform: scale(0.8);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .card-reveal.active {
+            transform: scale(1);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .memory-card {
+            transition: transform 0.15s ease-out, box-shadow 0.2s ease-out;
+        }
+        .memory-card:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 10px 15px -3px rgba(255, 105, 135, 0.5), 0 4px 6px -2px rgba(255, 105, 135, 0.2);
+        }
+
+        /* Galaxy Effect Styles */
+        #galaxy-summary-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(10, 10, 30, 0.9) 0%, rgba(5, 5, 20, 0.95) 100%);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            z-index: 60; /* Above modal */
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s ease-in-out;
+        }
+        #galaxy-summary-container.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .galaxy-star {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 1rem; /* Adjust border radius for better visual with images */
+            padding: 1rem;
+            color: white;
+            font-size: 0.9rem;
+            text-align: center;
+            line-height: 1.3;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: floatAndFade 15s infinite ease-in-out forwards;
+            opacity: 0; /* Starts invisible */
+            transition: opacity 0.5s ease-in-out;
+            max-width: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .galaxy-star.show {
+            opacity: 1;
+        }
+        .galaxy-star h3 {
+            font-weight: bold;
+            color: #FFD700; /* Gold */
+            margin-bottom: 0.3rem;
+            font-size: 1.1em;
+        }
+        .galaxy-star p {
+            font-size: 0.9em;
+            color: #E0E0E0;
+        }
+
+        @keyframes floatAndFade {
+            0% { transform: translate(var(--x-from), var(--y-from)) scale(0.8); opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translate(var(--x-to), var(--y-to)) scale(1.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4">
+
+    <!-- Firebase Setup Script (Mandatory Boilerplate) --><script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Set log level for debugging Firebase operations
+        setLogLevel('error');
+
+        // Global variables for the canvas environment (MANDATORY USE)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db, auth;
+        let userId = 'loading...';
+
+        if (firebaseConfig) {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Authentication listener and sign-in
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        console.log("Firebase Auth Ready. User ID:", userId);
+                    } else {
+                        // Attempt to sign in with custom token or anonymously
+                        if (initialAuthToken) {
+                            await signInWithCustomToken(auth, initialAuthToken);
+                        } else {
+                            await signInAnonymously(auth);
+                        }
+                    }
+                });
+
+            } catch (error) {
+                console.error("Firebase Initialization Failed:", error);
+            }
+        } else {
+            console.warn("Firebase config not available. Running without persistence.");
+        }
+    </script>
+    <!-- End Firebase Setup --><div class="w-full max-w-4xl bg-white p-8 md:p-12 rounded-2xl shadow-2xl mt-8">
+        <!-- Main Header --><header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-pink-600 mb-2 tracking-tight">
+                Teruntukmu Kalasahanku
+            </h1>
+            <!-- UPDATED TEXT: Gift to Memory -->
+            <p class="text-xl text-gray-600">
+                Click on any heart to reveal a special memory for your birthday!
+            </p>
+        </header>
+        
+        <!-- Music Player Section (Visible Controls) --><div class="flex justify-center items-center mb-6 p-3 bg-pink-50 rounded-lg shadow-inner">
+            <audio id="backgroundMusic" loop>
+                <!-- 
+                    *** ACTION REQUIRED: This URL is correct and pointing to an MP3 with the Dropbox ?raw=1 format. ***
+                --><source src="https://www.dropbox.com/scl/fi/sy478kvjzacj4p2vrj47t/Gala-Matahri-cover.mp3?rlkey=5ibnsxkxix6s471a7slgfcq1f&st=9sbkg29m&raw=1" type="audio/mpeg">
+                Your browser does-n't support the audio element.
+            </audio>
+            <button id="musicToggle" class="flex items-center space-x-2 text-pink-600 hover:text-pink-800 transition-colors font-semibold">
+                <!-- Play Icon (placeholder) --><svg id="playIcon" class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1  0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
+                <!-- Pause Icon (placeholder) --><svg id="pauseIcon" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-6a1 1 0 00-1 1v10a1 1 0 002 0V5a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+                <span id="musicStatus">Play Background Music (Paused)</span>
+            </button>
+        </div>
+        <!-- End Music Player Section --><!-- Main Banner Photo Section --><div class="mb-10 text-center">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">Hi sayang! Hope you like this gift!</h2>
+            <div id="main-photo-container" class="rounded-2xl overflow-hidden shadow-xl border-8 border-pink-200 w-full h-auto">
+                <!--
+                     *** ACTION REQUIRED: REPLACE this entire link with your Dropbox direct link (?raw=1) ***
+                --><img id="main-birthday-photo"
+                     src="https://www.dropbox.com/scl/fi/eezyay8tiiolpwj53o58f/Untitled-design.png?rlkey=zgd2zxfmokl4bkjtj5aa6k5ol&st=1vylwycw&raw=1"
+                     alt="Nurezaieka's Main Birthday Photo"
+                     class="w-full h-auto object-cover max-h-96"
+                     onerror="this.src='https://placehold.co/800x300/F0F3FF/6B21A8?text=ERROR:+Use+Dropbox+Link+%3Fraw%3D1'; console.error('Main photo failed to load. Ensure you use the Dropbox link ending in ?raw=1.');">
+            </div>
+            <p class="mt-2 text-sm text-gray-500">
+                (Use a Dropbox share link and change `?dl=0` to **`?raw=1`** for the image to load directly!)
+            </p>
+        </div>
+        <!-- End Main Banner Photo Section --><!-- Memory Grid Container (Reduced to 6 columns) --><div id="memory-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6 justify-items-center mb-12">
+            <!-- Cards will be generated here by JavaScript --></div>
+
+        <!-- Press Me Button for Galaxy Summary (Now Centered) --><div class="flex justify-center">
+            <button id="pressMeButton" class="w-full max-w-xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white text-2xl font-bold py-6 px-12 rounded-full shadow-lg transform transition-all duration-300 hover:scale-105 active:scale-95 mb-10">
+                Press Me! ✨
+            </button>
+        </div>
+
+    </div>
+
+
+    <!-- Memory Reveal Modal (Hidden by default) --><div id="reveal-modal" class="card-reveal fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-60 backdrop-blur-sm" onclick="closeMemory()">
+        <div id="modal-content" class="bg-white rounded-3xl p-6 md:p-10 w-full max-w-xl shadow-2xl transform transition-all duration-300 ease-out" onclick="event.stopPropagation();">
+            <div class="text-right">
+                <button onclick="closeMemory()" class="text-gray-400 hover:text-gray-700 transition-colors">
+                    <!-- Close Icon SVG --><svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="text-center">
+                <h2 id="modal-title" class="text-3xl font-bold text-pink-500 mb-4"></h2>
+                <div id="modal-image-container" class="mb-6 rounded-xl overflow-hidden shadow-lg border-4 border-pink-100">
+                    <img id="modal-image" src="" alt="Memory Image" class="w-full h-48 object-cover object-center">
+                </div>
+                <p id="modal-message" class="text-lg text-gray-700 whitespace-pre-wrap"></p>
+            </div>
+            <div class="mt-6 text-center">
+                 <button onclick="closeMemory()" class="bg-pink-600 hover:bg-pink-700 text-white font-semibold py-3 px-8 rounded-full shadow-lg transform transition duration-150 hover:scale-[1.02] active:scale-[0.98]">
+                    Aww, Thank you! (Close)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Galaxy Summary Container (Initially hidden) --><div id="galaxy-summary-container" class="">
+        <button onclick="closeGalaxySummary()" class="absolute top-8 right-8 text-white hover:text-gray-300 transition-colors z-70">
+            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+        <div id="galaxy-stars-wrapper" class="w-full h-full relative">
+            <!-- Stars will be dynamically added here --></div>
+    </div>
+
+
+    <script>
+        // --- CUSTOMIZABLE AUDIO LINKS ---
+        // IMPORTANT: You MUST replace this URL with a publicly hosted MP3 file for the sound effect (e.g., a chime or fanfare).
+        // EXAMPLE: Use a converted Dropbox link (change ?dl=0 to ?raw=1) or any public streaming link.
+        const CHIME_SOUND_URL = "https://www.dropbox.com/scl/fi/zm5717pd05qkuyk8r2z9s/chime-sound-7143.mp3?rlkey=jas3lqc9rz1ertgfc273i0tg8&st=ettmbt6o&raw=1"; 
+        
+        const chimeAudio = new Audio(CHIME_SOUND_URL);
+        // Fallback for audio: if the provided URL fails, it will not play.
+        chimeAudio.onerror = () => console.error("Chime audio failed to load. Please replace the placeholder link with a valid public audio link (e.g., a converted Dropbox link ending in ?raw=1).");
+
+        // --- NEW: COMPLIMENTS ARRAY FOR GALAXY EFFECT (Bilingual Edition) ---
+        const COMPLIMENTS = [
+            // General Compliments (English)
+            "My Hayati, My Sweetie.",
+            "You are the most beautiful person I know.",
+            "Your kindness beats evil.",
+            "Your smile is my favorite view in the world.",
+            "Sayang makes my world bright.",
+            "If only you knew.",
+            "A masterpiece, inside and out.",
+            "My blessing without a doubt",
+            "Thank you for choosing to stay with me.",
+            "Simply breathtaking.",
+
+            // Direct Affection (English & BM)
+            "I love you.",
+            "I miss you.",
+            "You complete me.",
+            "I love youu.",
+            "Abang rindu Sayang.",
+            "Sayang si pencinta Choc Moist.",
+            
+            // BM Compliments
+            "Sila makan ubat mabuk bila travel.",
+            "Mata sayang turut senyum bila ketawa.",
+            "Hati selembut Downy.",
+            "Pakai payung, takut hujan.",
+        ];
+
+
+        // --- CUSTOMIZABLE DATA ARRAY (Now only 6 memories) ---
+        // INSTRUCTION: For each memory below, the image links have been updated to JPG/PNG format.
+        const MEMORIES = [
+            {
+                id: 1,
+                title: "Belum Mesra Lagi",
+                message: "Sayang, masih ingatkah lagi kita tidak terlintas pun untuk menjadi rapat? InsyaAllah, abang akan jadi teman paling rapat sayang, teman hingga ke syurga.",
+                // All links are now correct and should display.
+                imageUrl: "https://www.dropbox.com/scl/fi/4mlobzu76cpznq24bf87u/before-we-close.JPG?rlkey=148v3vai2yxu8hi8y22i0c7lk&st=8p2vq40g&raw=1", 
+                revealed: false // Track if this memory has been revealed
+            },
+            {
+                id: 2,
+                title: "First Hantar ke Airport",
+                message: "Sayang, masih ingatkah lagi pertama kali abang hantar ke airport? Next time, InsyaAllah, kita pergi sama-sama. Tiada lagi perpisahan.",
+                imageUrl: "https://www.dropbox.com/scl/fi/rk7obk29qygzrb04vmwi7/1st-hantar-airport.jpg?rlkey=etz1cmx55herdt6p5bbgwdld1&st=skbstaal&raw=1",
+                revealed: false
+            },
+            {
+                id: 3,
+                title: "Mengimbau di Mili",
+                message: "Sayang, masih ingatkah lagi kita berjalan ke kereta di bawah langit yang gelap? Next time, InsyaAllah, kita selalu berjalan di bawah langit yang cerah.",
+                imageUrl: "https://www.dropbox.com/scl/fi/6xbsmzarpbciy4e6kph4y/jalan2-mili.jpg?rlkey=auyotoxybch3w6v57m3vumelk&st=8wa6ptqw&raw=1",
+                revealed: false
+            },
+            {
+                id: 4,
+                title: "Semporna Date",
+                message: "Sayang, masih ingatkah lagi kita trip bersama ke Semporna? Next time, InsyaAllah, kita pergi ke mana sahaja yang kita mahu. You say, we go!",
+                imageUrl: "https://www.dropbox.com/scl/fi/ith563wkxn2lemw9ihc9o/semporna-dating.jpg?rlkey=6rstgvsivcbs3qfyqbu9ljzhf&st=i6f40d34&raw=1",
+                revealed: false
+            },
+            {
+                id: 5,
+                title: "First Picture di Sekolah!!!",
+                message: "Sayang, masih ingatkah lagi kita curi-curi bergambar di sekolah? Next time, InsyaAllah, kita bergambar bersama setiap program, depan guru, murid dan semuanya.",
+                imageUrl: "https://www.dropbox.com/scl/fi/ofr8dlnuinqksxaf5yl4p/1st-pic-school.jpg?rlkey=4x2w6y1c5h7qe7thzjiv08u9y&st=f67ihz8q&raw=1",
+                revealed: false
+            },
+            {
+                id: 6,
+                title: "One Day",
+                message: "Kesayangan Abang, My Love, Cinta Abang, Skrin menjadi penghalang. Next time, InsyaAllah, akan abang kucup dahi sayang sebelum tidur. I love you.",
+                imageUrl: "https://www.dropbox.com/scl/fi/qgnhulqb87lu3zif1dhnw/one-day-sleep.PNG?rlkey=z68kbv56oybutx51qljofujba&st=y6mdb3x8&raw=1",
+                revealed: false
+            },
+        ];
+        // --- END CUSTOMIZABLE DATA ARRAY ---
+
+        const memoryGrid = document.getElementById('memory-grid');
+        const revealModal = document.getElementById('reveal-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+        const modalImage = document.getElementById('modal-image');
+        const pressMeButton = document.getElementById('pressMeButton');
+        const galaxySummaryContainer = document.getElementById('galaxy-summary-container');
+        const galaxyStarsWrapper = document.getElementById('galaxy-stars-wrapper');
+
+        const bgMusic = document.getElementById('backgroundMusic');
+        const musicToggle = document.getElementById('musicToggle');
+        const musicStatus = document.getElementById('musicStatus');
+        const playIcon = document.getElementById('playIcon');
+        const pauseIcon = document.getElementById('pauseIcon');
+
+        // Toggle Background Music
+        musicToggle.addEventListener('click', () => {
+            if (bgMusic.paused) {
+                // Try to play the music
+                bgMusic.play().then(() => {
+                    // Success: Update UI
+                    musicStatus.textContent = "Pause Background Music (Playing)"; // Updated text
+                    playIcon.classList.add('hidden');
+                    pauseIcon.classList.remove('hidden');
+                }).catch(error => {
+                    // Failure: Audio was blocked (common in browsers)
+                    musicStatus.textContent = "Music Blocked. Click to retry."; // Updated text
+                    console.error("Audio playback failed. Please ensure the audio URL is a direct streaming link (e.g., Dropbox link ending in ?raw=1).", error);
+                });
+            } else {
+                // Pause the music
+                bgMusic.pause();
+                musicStatus.textContent = "Play Background Music (Paused)"; // Updated text
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+            }
+        });
+
+
+        /**
+         * Generates the memory grid based on the MEMORIES array.
+         */
+        function renderGrid() {
+            memoryGrid.innerHTML = ''; // Clear existing grid
+            MEMORIES.forEach(memory => {
+                const card = document.createElement('div');
+                card.id = `card-${memory.id}`;
+                // Adjusted grid-cols to fill space nicely with 6 cards
+                card.className = 'memory-card w-full aspect-square cursor-pointer rounded-xl bg-pink-100 p-4 flex flex-col items-center justify-center text-center shadow-lg border-4 border-white transform transition duration-200';
+                card.setAttribute('onclick', `showMemory(${memory.id})`);
+
+                // Inline SVG Heart Icon
+                card.innerHTML = `
+                    <svg class="w-16 h-16 text-pink-500 mb-2 transform hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                        <path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"></path>
+                    </svg>
+                    <!-- UPDATED TEXT: Gift to Memory -->
+                    <p class="font-bold text-lg text-pink-700">Memory ${memory.id}</p>
+                `;
+                memoryGrid.appendChild(card);
+            });
+        }
+
+        /**
+         * Displays the content of a specific memory in the modal.
+         * @param {number} id - The ID of the memory to show.
+         */
+        function showMemory(id) {
+            const memory = MEMORIES.find(m => m.id === id);
+            if (!memory) return;
+
+            // Mark memory as revealed
+            memory.revealed = true;
+
+            // 1. Play Chime Sound Effect
+            // Reset and play for immediate effect
+            chimeAudio.currentTime = 0; 
+            chimeAudio.play().catch(e => console.log("Chime play error:", e));
+
+            // 2. Update Modal Content
+            modalTitle.textContent = memory.title;
+            modalMessage.textContent = memory.message;
+            
+            // Set image source and provide a specific fallback if the link fails
+            modalImage.src = memory.imageUrl;
+            modalImage.onerror = () => {
+                modalImage.src = `https://placehold.co/400x200/FFD1DC/333333?text=ERROR:+Image+Loading+Failed`;
+            };
+
+            // 3. Show the modal
+            revealModal.classList.add('active');
+        }
+
+        /**
+         * Hides the memory modal.
+         */
+        function closeMemory() {
+            revealModal.classList.remove('active');
+        }
+
+
+        /**
+         * Creates a single star/meteorite element for the galaxy effect.
+         * @param {Object} data - Contains either {compliment} or {title, imageUrl}.
+         */
+        const createStar = (data, index) => {
+            const star = document.createElement('div');
+            star.className = 'galaxy-star';
+
+            let innerHTML = '';
+            if (data.imageUrl) {
+                // Star containing a memory image
+                innerHTML = `
+                    <img src="${data.imageUrl}" alt="${data.title || 'Memory'}" class="w-16 h-16 rounded-full object-cover mb-2 border-2 border-pink-400 transform transition duration-500 hover:scale-110">
+                    <h3>${data.title}</h3>
+                    <p class="text-xs italic">A Treasured Memory</p>
+                `;
+            } else {
+                // Star containing a compliment
+                innerHTML = `
+                    <h3>A Compliment Star</h3>
+                    <p>${data.compliment}</p>
+                `;
+            }
+
+            star.innerHTML = innerHTML;
+            
+            // Random positioning and animation duration/delay
+            const xFrom = Math.random() * 200 - 100 + 'vw'; // -100vw to 100vw
+            const yFrom = Math.random() * 200 - 100 + 'vh'; // -100vh to 100vh
+            const xTo = Math.random() * 200 - 100 + 'vw';
+            const yTo = Math.random() * 200 - 100 + 'vh';
+            const duration = 10 + Math.random() * 10; // 10 to 20 seconds
+            const delay = Math.random() * 5; // 0 to 5 seconds
+
+            star.style.setProperty('--x-from', xFrom);
+            star.style.setProperty('--y-from', yFrom);
+            star.style.setProperty('--x-to', xTo);
+            star.style.setProperty('--y-to', yTo);
+            star.style.animationDuration = `${duration}s`;
+            star.style.animationDelay = `${delay}s`;
+
+            galaxyStarsWrapper.appendChild(star);
+
+            // Make star visible after a small delay
+            setTimeout(() => {
+                star.classList.add('show');
+            }, delay * 1000 + 50); // Small buffer after animation delay
+        };
+
+
+        /**
+         * Generates and displays the galaxy summary.
+         */
+        pressMeButton.addEventListener('click', () => {
+            const revealedMemories = MEMORIES.filter(m => m.revealed);
+            galaxyStarsWrapper.innerHTML = ''; // Clear previous stars
+
+            if (revealedMemories.length === 0) {
+                // If no gifts are opened, show a default message or alert
+                // ALERT/CONFIRMATION is forbidden, so we use a visual cue or console log.
+                console.log("Open some memories first to see your special galaxy summary!");
+                return;
+            }
+
+            const starData = [];
+            
+            // 1. Add all Compliments
+            COMPLIMENTS.forEach(compliment => {
+                starData.push({ compliment: compliment });
+            });
+            
+            // 2. Add revealed Memory images and titles
+            revealedMemories.forEach(memory => {
+                // Only include the essential data for the star
+                starData.push({ 
+                    title: memory.title, 
+                    imageUrl: memory.imageUrl 
+                });
+            });
+
+
+            const starsToGenerate = 30; // Increased count for a denser galaxy look
+
+            // Generate stars from the combined data pool
+            for (let i = 0; i < starsToGenerate; i++) {
+                const dataIndex = i % starData.length; // Cycle through all combined data
+                // Pass the full data object to createStar
+                createStar(starData[dataIndex], i);
+            }
+
+            galaxySummaryContainer.classList.add('active');
+        });
+
+        /**
+         * Closes the galaxy summary view.
+         */
+        function closeGalaxySummary() {
+            galaxySummaryContainer.classList.remove('active');
+            galaxyStarsWrapper.innerHTML = ''; // Clear stars when closing
+        }
+
+        // Make closeMemory and closeGalaxySummary globally accessible
+        window.closeMemory = closeMemory;
+        window.closeGalaxySummary = closeGalaxySummary;
+
+        // Initialize the app when the DOM is loaded
+        window.onload = renderGrid;
+    </script>
+
+</body>
+</html>
